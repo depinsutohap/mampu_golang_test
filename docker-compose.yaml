@@ -1,0 +1,28 @@
+services:
+  db-mampu-test:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: mampu-test
+    volumes:
+      - ./database.sql:/docker-entrypoint-initdb.d/database.sql  # 👈 This line
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U user -d mampu-test"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  app-mampu-test:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      DB_HOST: db-mampu-test
+      DB_PORT: 5432
+      DB_USER: user
+      DB_PASSWORD: password
+      DB_NAME: mampu-test
+      DB_SSLMODE: disable
+    depends_on:
+      - db-mampu-test
